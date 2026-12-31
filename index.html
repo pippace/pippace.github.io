@@ -148,9 +148,10 @@ const put=(k,id,r)=>{S[k][id]={...r,u:Math.max(Date.now(),(S[k][id]?.u||0)+1)};q
 const setv=(k,v)=>put("set",k,{v});
 
 /* ---- perhitungan ---- */
-const sd=()=>{const v=+S.set.startDay?.v;return v>=1&&v<=28?v:1};
-const ymOf=d=>+d.slice(8)>=sd()?d.slice(0,7):addM(d.slice(0,7),-1);
-const st=ym=>ym+"-"+p2(sd()),en=ym=>addD(st(addM(ym,1)),-1);
+const sd=()=>{const v=+S.set.startDay?.v;return v>=1&&v<=31?v:1};
+/* tanggal 29-31: di bulan yang lebih pendek, periode mulai di hari terakhir bulan itu */
+const st=ym=>ym+"-"+p2(Math.min(sd(),new Date(+ym.slice(0,4),+ym.slice(5),0).getDate())),ymOf=d=>d>=st(d.slice(0,7))?d.slice(0,7):addM(d.slice(0,7),-1);
+const en=ym=>addD(st(addM(ym,1)),-1);
 const days=ym=>{const o=[],e=en(ym);for(let d=st(ym);d<=e;d=addD(d,1))o.push(d);return o};
 const inh=(pre,ym,suf)=>{let best=null;for(const k in S.set){const[a,m,s]=k.split("|");if(a==pre&&(s||"")==(suf||"")&&m<=ym&&(!best||m>best))best=m}
  return best?S.set[pre+"|"+best+(suf?"|"+suf:"")].v:null};
@@ -234,7 +235,7 @@ function vBudget(){const l=ptx(view),ov=inh("daily",view),au=autoDaily(view),we=
 <section class="card"><h2>Expenses</h2><p class="sm mut" style="margin:0 0 8px">Budget changes apply from ${BL[+view.slice(5)-1]} and carry over to the following months.</p>${tb("out")}</section><section class="card"><h2>Income</h2>${tb("in")}</section>`}
 
 function vSet(){return`<section class="card"><h2>Account</h2><div>Signed in as <b>${esc(U.email||U.displayName)}</b></div><p class="sm mut">${esc(sy.msg)}</p><div class="row"><button class="btn2" data-a="logout">Sign out</button></div></section>
-<section class="card"><h2>Start of month</h2><label style="margin:0">Start each month on day<select id="sd">${Array.from({length:28},(_,i)=>`<option ${sd()==i+1?"selected":""}>${i+1}</option>`).join("")}</select></label><p class="sm mut">Pick your payday to count from one payday to the next. For example, 18 makes December run from 18 Dec to 17 Jan.</p></section>
+<section class="card"><h2>Start of month</h2><label style="margin:0">Start each month on day<select id="sd">${Array.from({length:31},(_,i)=>`<option ${sd()==i+1?"selected":""}>${i+1}</option>`).join("")}</select></label><p class="sm mut">Pick your payday to count from one payday to the next. For example, 18 makes December run from 18 Dec to 17 Jan. If you pick 29, 30, or 31, shorter months start on their last day.</p></section>
 <section class="card"><h2>Data files</h2><div class="row" style="margin:0"><button class="btn2" data-a="imp">Import data</button><button class="btn2" data-a="exp">Download backup</button><button class="btn2" data-a="csv">Download for Excel (CSV)</button><button class="btn2 over" data-a="wipe">Delete all my data</button></div></section>`}
 
 function render(){const a=document.activeElement,id=a?.id&&$("main").contains(a)?a.id:null,ps=id&&a.type!="checkbox"&&a.tagName=="INPUT"?a.selectionStart:null;later=false;
