@@ -36,7 +36,8 @@ main{max-width:1080px;margin:auto;padding:14px 12px;display:grid;gap:14px}
 main>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(23,25,29,.04)}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-height:54px;font-size:13px;font-weight:600;color:var(--mut);padding:0 2px;border-top:3px solid transparent}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:12px;line-height:1.3;font-weight:600;color:var(--mut);padding:2px 2px 5px;border-top:3px solid transparent}
+nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=page]{color:var(--over);font-weight:800;border-color:var(--red)}
 #add{position:fixed;z-index:6;right:16px;bottom:calc(70px + env(safe-area-inset-bottom));background:var(--act);color:#fff;border:0;border-radius:999px;padding:0 24px;min-height:54px;font-weight:800;box-shadow:0 10px 24px rgba(237,33,24,.28)}
 .big{font-size:42px;font-weight:900;line-height:1.05;letter-spacing:-.045em;margin:2px 0 10px}
@@ -90,7 +91,7 @@ dialog::backdrop{background:rgba(23,25,29,.5)}
 body.out #login{display:grid}body.boot #login{visibility:hidden}body.out{padding:0}body.out>header,body.out>nav,body.out>main,body.out>#add{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:480px){.bt td,.bt th{padding-left:2px;padding-right:2px;font-size:14px}.bt td input.n{min-width:92px;font-size:16px;padding:6px}.bt th:nth-child(4),.bt td:nth-child(4){display:none}#mon{min-width:150px}.logo{height:38px}.mn{order:3;width:100%;justify-content:center}.bt tr:last-child td{font-size:13px;padding-left:6px}}
-@media(min-width:860px){body{padding-bottom:60px;padding-top:0}nav{position:static;width:calc(100% - 28px);max-width:1052px;margin:12px auto 0;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+@media(min-width:860px){body{padding-bottom:60px;padding-top:0}nav{position:static;width:calc(100% - 28px);max-width:1052px;margin:12px auto 0;padding:0;border:1px solid var(--line);border-radius:999px;overflow:hidden}nav button{flex-direction:row;gap:8px;font-size:14px;padding:0 4px 3px}
 #add{bottom:24px;right:28px}#toast{bottom:32px}main.two{grid-template-columns:1.25fr 1fr;align-items:start}.col{display:grid;gap:14px}.day{min-height:66px}
 dialog{margin:auto;border-radius:24px}}
 @media(max-width:859px){.col{display:contents}.col>*{min-width:0}}
@@ -238,7 +239,8 @@ function vSet(){return`<section class="card"><h2>Account</h2><div>Signed in as <
 
 function render(){const a=document.activeElement,id=a?.id&&$("main").contains(a)?a.id:null,ps=id&&a.type!="checkbox"&&a.tagName=="INPUT"?a.selectionStart:null;later=false;
  $("#mon").innerHTML=BL[+view.slice(5)-1]+" "+view.slice(0,4)+(sd()>1?`<small>${tgl(st(view))} – ${tgl(en(view))}</small>`:"");$("#now").hidden=view==ymOf(today());
- $("nav").innerHTML=TABS.map(([k,n])=>`<button data-a="tab" data-t="${k}" ${tab==k?'aria-current="page"':""}>${n}</button>`).join("");
+ const IC={hari:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>',riwayat:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4M3.5 3.8v4.6h4.6M12 7.5V12l3.2 2"/>',grafik:'<path d="M3 21h18M6 17v-5M12 17V5M18 17V9"/>',budget:'<path d="M18 7V5a2 2 0 0 0-2-2H5.5a2.5 2.5 0 0 0 0 5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5.5M16.5 14.5h.01"/>',set:'<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 5.5V2.5M12 21.5v-3M5.5 12h-3M21.5 12h-3M7.4 7.4 5.3 5.3M18.7 18.7l-2.1-2.1M7.4 16.6l-2.1 2.1M18.7 5.3l-2.1 2.1"/>'};
+ $("nav").innerHTML=TABS.map(([k,n])=>`<button data-a="tab" data-t="${k}" ${tab==k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${n}</button>`).join("");
  const m=$("main");m.className=tab=="hari"?"two":"";m.innerHTML={hari:vHari,riwayat:vRiwayat,grafik:vGrafik,budget:vBudget,set:vSet}[tab]();badge();
  if(id){const e=document.getElementById(id);if(e){e.focus();if(ps!=null)try{e.setSelectionRange(ps,ps)}catch(x){}}}}
 const soft=()=>{const a=document.activeElement;if(a&&$("main").contains(a)&&/INPUT|SELECT/.test(a.tagName))later=true;else render()};
